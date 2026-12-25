@@ -1,85 +1,68 @@
-# CISO Manual: Master List
+# CISO Manual — Master List
 
-**Version 1.0, 24 December 2026.** Owner: Group CISO.
-**Start here:** this page for the view, [CONTROLS.md](CONTROLS.md) for every control, [controls.csv](controls.csv) to track them.
+Data as of 24 Dec 2026. 434,197 published CVEs routed, 1,867 known exploited (19,589 rejected records excluded). This gives full routing coverage, not a guarantee against breach.
 
-## 1. The manual at a glance
+```mermaid
+flowchart TB
+  M["Master list"] --> C["CVE volumes"]
+  M --> N["Beyond CVEs"]
+  C --> S["System"] & W["Network"] & A["Software"]
+  C --> H["Hardware"] & V["Service"] & P["Protocol"]
+  N --> I["Identity, people, third parties, AI"]
+  N --> Z["Resilience, reporting, proof"]
+```
 
-| Vol | Document | Covers | Invariants | Controls | Coverage cells |
-|---|---|---|--:|--:|--:|
-| Plan | [bank-defense-plan.md](bank-defense-plan.md) | AI-driven attackers, roadmap, crisis roles | 7 | 0 | none |
-| 1 | [system.md](system.md) | OS and compute platforms | 7 | 36 | 120 |
-| 2A | [network.md](network.md) | Paths and network devices | 6 | 24 | 100 |
-| 2B | [infra.md](infra.md) | DNS, keys, storage, backup, cloud, sites | 6 | 10 | 90 |
-| 3 | [software.md](software.md) | Code, supply chain, CVE taxonomy | 6 | 18 | 114 |
-| 4 | [hardware.md](hardware.md) | Devices, firmware, HSMs | 5 | 13 | 64 |
-| 5 | [service.md](service.md) | SaaS, suppliers, security operations | 5 | 12 | 64 |
-| 6 | [protocol.md](protocol.md) | Cryptography and protocols | 5 | 10 | 48 |
-| | **Total** | | **47** | **123** | **600** |
+## Volumes
+| Volume | CVEs | KEV | All CVEs with URLs | Owner |
+|---|---:|---:|---|---|
+| [system.md](../system.md) | 61,064 | 483 | [csv](../cve/system.csv.gz) | Platform |
+| [network.md](../network.md) | 26,713 | 283 | [csv](../cve/network.csv.gz) | Network |
+| [software.md](../software.md) | 312,549 | 984 | [csv](../cve/software.csv.gz) | Engineering |
+| [hardware.md](../hardware.md) | 25,599 | 77 | [csv](../cve/hardware.csv.gz) | Infrastructure |
+| [service.md](../service.md) | 3,811 | 26 | [csv](../cve/service.csv.gz) | Cloud |
+| [protocol.md](../protocol.md) | 4,461 | 14 | [csv](../cve/protocol.csv.gz) | Security architecture |
+| [identity.md](../identity.md) | — | — | — | Identity |
+| [resilience.md](../resilience.md) | — | — | — | CISO |
 
-**Read this honestly:** 123 controls do not yet fill 600 cells. Many controls cover several cells, but nobody has mapped them. Each volume owner MUST map controls to cells and raise the gaps.
+## One-glance control board
+Status: ☐ not started · ◐ partial · ☑ tested
 
-## 2. What must always be true
+| # | Control | Where | NIST CSF 2.0 | Target | Evidence | Status |
+|---|---|---|---|---|---|---|
+| 1 | Asset, software and service inventory | [system](../system.md#baseline) | Identify | ≥ 98% | Reconciliation report | ☐ |
+| 2 | Risk ownership and exceptions | [resilience](../resilience.md) | Govern | 0 expired | Register | ☐ |
+| 3 | Exploited-flaw patching | [system](../system.md) | Protect | P0 ≤ 72 h | Scan plus ticket | ☐ |
+| 4 | Hardened platforms | [system](../system.md#baseline) | Protect | ≥ 95% | Drift report | ☐ |
+| 5 | Edge and management plane | [network](../network.md#baseline) | Protect | 0 public admin | External scan | ☐ |
+| 6 | Secure build and dependencies | [software](../software.md#baseline) | Protect | Signed 100% | Provenance | ☐ |
+| 7 | Firmware and boot trust | [hardware](../hardware.md#baseline) | Protect | ≥ 98% | Attestation | ☐ |
+| 8 | Cloud and SaaS posture | [service](../service.md#baseline) | Protect | 0 public data | Posture report | ☐ |
+| 9 | Cryptography and PQC | [protocol](../protocol.md#baseline) | Protect | Inventory done | CBOM | ☐ |
+| 10 | MFA, privilege, third parties | [identity](../identity.md#baseline) | Protect | MFA 100% | IdP export | ☐ |
+| 11 | AI agent control | [identity](../identity.md) | Govern | 100% inventoried | Agent register | ☐ |
+| 12 | Logging and detection | [system](../system.md#baseline) | Detect | ≥ 98% | SIEM coverage | ☐ |
+| 13 | Incident and reporting | [resilience](../resilience.md) | Respond | Clocks met | Exercise record | ☐ |
+| 14 | Recovery | [resilience](../resilience.md#baseline) | Recover | Restores pass | Test log | ☐ |
 
-| Question | Invariants |
-|---|---|
-| Can one person or flaw move money? | [B-1 to B-7](bank-defense-plan.md) |
-| Can we trust and rebuild a host? | [SY-1 to SY-7](system.md) |
-| Can an intruder move or phone home? | [NW-1 to NW-6](network.md) |
-| Can we recover the foundations? | [IF-1 to IF-6](infra.md) |
-| Can bad code reach production? | [SW-1 to SW-6](software.md) |
-| Can hardware betray us? | [HD-1 to HD-5](hardware.md) |
-| Can a supplier or caller get in? | [SV-1 to SV-5](service.md) |
-| Can data be read or forged? | [PR-1 to PR-5](protocol.md) |
-
-## 3. Urgent and dated (as of 24 December 2026)
-
-| When | Action | Where |
-|---|---|---|
-| Now | Check edge devices for exploited CVEs and prior compromise | [network.md](network.md) §0 |
-| Now | IIS: patch, restart, hunt, rotate machine keys | [software.md](software.md) §0 |
-| Now | Verify Secure Boot 2023 certificates and DNS KSK-2024 trust | [system.md](system.md), [infra.md](infra.md) §0 |
-| 31 Dec 2026 | Confirm SWIFT CSP attestation | [service.md](service.md) §0 |
-| 12 Jan 2027 | Windows Server 2016 leaves extended support | [system.md](system.md) §0 |
-| 15 Mar 2027 | Public TLS certificates capped at 100 days | [infra.md](infra.md) §0 |
-| 2030 onward | Post-quantum migration | [protocol.md](protocol.md) §5 |
-
-## 4. One patch clock for the whole bank
-
-| Priority | Condition | Shield | Remediate |
+## Fix clock at a glance
+| Tier | System | Network edge | Software |
 |---|---|---|---|
-| P0 | Exposed, exploited, full control | 4 h | 72 h plus forensic triage |
-| P1 | Exposed or exploited, serious impact | 24 h | 3 days |
-| P2 | Automatable or Tier 0/1 | 72 h | 14 days |
-| P3 | All else | Not required | 45 days at most |
+| P0 contain / fix | 24 h / 72 h | 4 h / 72 h | 24 h / 72 h |
+| P1 fix | 14 d | 7 d | 14 d |
+| P2 fix | 30 d | 30 d | 30 d |
+| P3 fix | 90 d | 90 d | 90 d |
 
-A 24-hour P0 remediation is a 12-month goal, not today's policy.
+Hardware, service and protocol items follow the system tiers unless the volume sets a shorter one.
 
-## 5. How to control it
+## Weakness class index
+[SC01](../system.md#sc01) · [SC02](../system.md#sc02) · [SC03](../system.md#sc03) · [SC04](../system.md#sc04) · [SC05](../system.md#sc05) · [SC06](../system.md#sc06) · [SC07](../system.md#sc07) · [SC08](../system.md#sc08) · [SC09](../system.md#sc09) · [SC10](../system.md#sc10) · [SC11](../system.md#sc11) · [SC12](../system.md#sc12)
 
-| Cadence | Do | Who |
-|---|---|---|
-| Daily | Exploited flaws, failed invariants, silent log sources | Security operations |
-| Weekly | P0/P1 ageing, new exposure | CISO staff |
-| Monthly | Scorecards, restore tests, regenerate CVE map | Volume owners |
-| Quarterly | Volume review, red team on one invariant set | CISO, risk committee |
-| Yearly | Full recovery exercise, board sign-off | Executive team |
+## Order of work
+1. Exploited and exposed flaws; close public management. 2. Phishing-resistant MFA. 3. Restorable backups. 4. Inventory and logging. 5. Everything else by risk.
 
-**Track:** fill `tier`, `owner`, `status` (met, failed, exception), `last_evidence` and `exception_expires` in [controls.csv](controls.csv), then run `python3 tools/status.py`. A control is green only with an owner and evidence under 90 days old.
+<a id="cve"></a>
+## Finding one CVE
+`zgrep '^CVE-2021-44228,' cve/*.csv.gz` shows its volume, class, cve.org, NVD and up to three reference URLs.
 
-**Change a volume:** edit it, then run `python3 tools/build_master.py`. It rebuilds the register, keeps your tracking entries and reports broken links and duplicate IDs.
-
-**Start with** Tier 0 and payments. Do not try to evidence everything in the first quarter.
-
-## 6. Not yet written
-
-| Gap | Partial cover today |
-|---|---|
-| Identity | [system.md](system.md) access controls, [bank-defense-plan.md](bank-defense-plan.md) ring 2 |
-| Data and privacy | [bank-defense-plan.md](bank-defense-plan.md) ring 4, [protocol.md](protocol.md) |
-| People and fraud | [bank-defense-plan.md](bank-defense-plan.md), [service.md](service.md) |
-| Governance, budget, insurance, ransom decisions | [bank-defense-plan.md](bank-defense-plan.md) sections 0 and 9 |
-
-## 7. Before relying on this
-
-This is a draft baseline. It has not been validated against your environment or reviewed by legal, compliance or an independent red team. Walk one payment end to end through every volume first.
+## Refresh
+Scripts are in `tools/`. Run `run.py`, `sw.py` (needs your v4 CSV), `refs.py`, then `build.py`, from one working folder (see paths at the top of each script).
